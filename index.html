@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HangeulFlow - Interactive Korean Language Learning</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka for whimsical rounded headings, Inter & Noto Sans KR -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Fredoka', 'sans-serif'],
+                        korean: ['"Noto Sans KR"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 3D Flip Card Utility Styles */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        /* Subtle starry background texture */
+        .starry-bg {
+            background-color: #0b0d13;
+            background-image: 
+                radial-gradient(1.5px 1.5px at 20px 30px, #fdfbf7, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 80px 120px, #f7b267, rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 190px 60px, #84c7b8, rgba(0,0,0,0)),
+                radial-gradient(1.5px 1.5px at 310px 150px, #fdfbf7, rgba(0,0,0,0)),
+                radial-gradient(1px 1px at 420px 40px, #f79d65, rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 480px 220px;
+        }
+        @keyframes spin-slow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-slow {
+            animation: spin-slow 45s linear infinite;
+        }
+    </style>
+</head>
+<body class="starry-bg text-[#f5f2eb] font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-[#12151f]/90 backdrop-blur-md border-b border-stone-800 sticky top-0 z-20 shadow-lg">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <!-- Brand Logo matching the illustrated swirl-globe & whimsical typography -->
+            <div class="flex items-center space-x-3.5">
+                <div class="relative w-12 h-12 flex items-center justify-center">
+                    <!-- Custom SVG Swirl Globe + Sparkles inspired by the artwork -->
+                    <svg viewBox="0 0 100 100" class="w-12 h-12 drop-shadow-md">
+                        <!-- Twinkling stars -->
+                        <polygon points="14,14 16,19 21,21 16,23 14,28 12,23 7,21 12,19" fill="#fdfbf7" />
+                        <polygon points="86,18 87.5,21.5 91,23 87.5,24.5 86,28 84.5,24.5 81,23 84.5,21.5" fill="#f7b267" />
+                        <circle cx="84" cy="82" r="2.5" fill="#84c7b8" />
+                        <circle cx="15" cy="78" r="2" fill="#f4845f" />
+                        <!-- Swirl Globe Base -->
+                        <circle cx="50" cy="50" r="32" fill="#7fc4b5" />
+                        <!-- Warm Coral/Peach Yin-Yang Swirl -->
+                        <path d="M 50 18 A 32 32 0 0 1 82 50 C 82 36 66 36 56 44 C 46 52 34 46 34 32 A 16 16 0 0 1 50 18 Z" fill="#f6a868" />
+                        <path d="M 50 82 A 32 32 0 0 1 18 50 C 18 64 34 64 44 56 C 54 48 66 54 66 68 A 16 16 0 0 1 50 82 Z" fill="#f27a54" />
+                        <!-- Center Hangul Character -->
+                        <text x="50" y="59" text-anchor="middle" fill="#0b0d13" font-family="'Noto Sans KR', sans-serif" font-weight="800" font-size="26">한</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-display text-xl sm:text-2xl font-bold text-[#fdfbf7] tracking-wide leading-tight flex items-center gap-1.5">
+                        HangeulFlow
+                        <span class="text-[#f7b267] text-xs">✦</span>
+                    </h1>
+                    <p class="text-xs font-medium tracking-wide">
+                        <span class="text-[#a8a29e]">Learn</span>
+                        <span class="text-[#f6a868]">Korean</span>
+                        <span class="text-[#7fc4b5]">Together</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="flex bg-[#1b2030] p-1 rounded-2xl border border-stone-800 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-start">
+                <button data-tab="hangul" class="nav-tab active flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#f6a868] text-[#12151f] shadow-sm transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <span class="font-korean">ㄱㄴㄷ</span> Hangul
+                </button>
+                <button data-tab="tracing" class="nav-tab flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-[#fdfbf7] transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-pen-nib"></i> Write
+                </button>
+                <button data-tab="vocab" class="nav-tab flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-[#fdfbf7] transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-layer-group"></i> Flashcards
+                </button>
+                <button data-tab="quiz" class="nav-tab flex-1 sm:flex-initial px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-[#fdfbf7] transition-all cursor-pointer flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-trophy"></i> Quiz
+                </button>
+            </nav>
+
+            <!-- XP / Streak Badge -->
+            <div class="flex items-center gap-2 order-2 sm:order-3">
+                <div class="bg-[#1e2436] border border-[#f7b267]/40 text-[#f7b267] px-3.5 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                    <span class="text-sm">✦</span>
+                    <span id="xp-display">0 XP</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Whimsical Hero Banner matching the Global Unity Illustration -->
+    <div class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6">
+        <div class="bg-gradient-to-r from-[#141824] via-[#181d2c] to-[#141824] border border-stone-800/90 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <!-- Decorative Corner Sparkles -->
+            <span class="absolute top-3 left-4 text-[#fdfbf7]/60 text-xs select-none">✦</span>
+            <span class="absolute bottom-3 left-1/3 text-[#7fc4b5]/60 text-sm select-none">✧</span>
+            <span class="absolute top-4 right-1/3 text-[#f6a868]/60 text-xs select-none">✦</span>
+
+            <div class="space-y-2 text-center sm:text-left z-10 max-w-lg">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7fc4b5]/15 border border-[#7fc4b5]/30 text-[#7fc4b5] text-xs font-semibold">
+                    <span>✦</span> Interactive Korean Learning
+                </div>
+                <h2 class="font-display text-2xl sm:text-3xl font-bold text-[#fdfbf7] leading-snug">
+                    Connecting Worlds Through <span class="text-[#f6a868]">Hangul</span> & <span class="text-[#7fc4b5]">Culture</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-stone-300 leading-relaxed">
+                    Explore Korean characters, practice stroke-by-stroke calligraphy, flip illustrated flashcards, and test your skills.
+                </p>
+            </div>
+
+            <!-- Custom Illustrated Swirl Globe with Holding-Hands Ring Motif -->
+            <div class="relative w-32 h-32 sm:w-36 sm:h-36 flex-shrink-0 flex items-center justify-center">
+                <svg viewBox="0 0 160 160" class="w-full h-full">
+                    <!-- Sparkles around the ring -->
+                    <polygon points="22,22 24,28 30,30 24,32 22,38 20,32 14,30 20,28" fill="#fdfbf7" />
+                    <polygon points="138,26 140,31 145,33 140,35 138,40 136,35 131,33 136,31" fill="#f7b267" />
+                    <polygon points="134,126 136,131 141,133 136,135 134,140 132,135 127,133 132,131" fill="#fdfbf7" />
+                    <polygon points="26,124 28,129 33,131 28,133 26,138 24,133 19,131 24,129" fill="#7fc4b5" />
+                    <circle cx="80" cy="10" r="2" fill="#f6a868" />
+                    <circle cx="80" cy="150" r="2" fill="#7fc4b5" />
+
+                    <!-- Outer Ring of Stylized Figures Holding Hands -->
+                    <g class="origin-center animate-spin-slow">
+                        <!-- Connected arms circle -->
+                        <circle cx="80" cy="80" r="52" fill="none" stroke="#f6c29f" stroke-width="4" stroke-dasharray="14 6" />
+                        <!-- 8 Stylized Diverse Heads around the globe -->
+                        <circle cx="80" cy="20" r="7" fill="#f6c29f" />
+                        <path d="M73 18 Q80 10 87 18" fill="#d95d47" />
+                        
+                        <circle cx="122" cy="38" r="7" fill="#e09f7d" />
+                        <path d="M115 35 Q122 28 129 35" fill="#2d3a5e" />
+
+                        <circle cx="140" cy="80" r="7" fill="#d48c6a" />
+                        <path d="M133 76 Q140 69 147 76" fill="#c97a40" />
+
+                        <circle cx="122" cy="122" r="7" fill="#f3b692" />
+                        <path d="M115 125 Q122 132 129 125" fill="#2b303a" />
+
+                        <circle cx="80" cy="140" r="7" fill="#e59876" />
+                        <path d="M73 143 Q80 150 87 143" fill="#3a4152" />
+
+                        <circle cx="38" cy="122" r="7" fill="#f7c4a5" />
+                        <path d="M31 125 Q38 132 45 125" fill="#e06d53" />
+
+                        <circle cx="20" cy="80" r="7" fill="#d99170" />
+                        <path d="M13 77 Q20 70 27 77" fill="#475569" />
+
+                        <circle cx="38" cy="38" r="7" fill="#f8cba8" />
+                        <path d="M31 35 Q38 28 45 35" fill="#f7b267" />
+                    </g>
+
+                    <!-- Central Swirl Globe -->
+                    <circle cx="80" cy="80" r="36" fill="#7fc4b5" />
+                    <path d="M 80 44 A 36 36 0 0 1 116 80 C 116 64 98 64 87 73 C 76 82 62 75 62 60 A 18 18 0 0 1 80 44 Z" fill="#f6a868" />
+                    <path d="M 80 116 A 36 36 0 0 1 44 80 C 44 96 62 96 73 87 C 84 78 98 85 98 100 A 18 18 0 0 1 80 116 Z" fill="#f27a54" />
+                    <text x="80" y="90" text-anchor="middle" fill="#0b0d13" font-family="'Noto Sans KR', sans-serif" font-weight="800" font-size="28">한글</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- ========================================== -->
+        <!-- SECTION 1: HANGUL ALPHABET EXPLORER        -->
+        <!-- ========================================== -->
+        <section id="tab-hangul" class="tab-content space-y-6">
+            <div class="bg-[#141824] rounded-3xl border border-stone-800 p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-[#fdfbf7]">Hangul Alphabet (한글)</h2>
+                    <p class="text-sm text-stone-400 mt-0.5">Tap any character card to hear its Korean pronunciation and see its romanization.</p>
+                </div>
+                <div class="inline-flex bg-[#1b2030] p-1 rounded-2xl border border-stone-800 self-start">
+                    <button id="btn-consonants" class="hangul-filter active px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#7fc4b5] text-[#12151f] shadow-sm transition-all cursor-pointer">
+                        Consonants (자음)
+                    </button>
+                    <button id="btn-vowels" class="hangul-filter px-4 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-[#fdfbf7] transition-all cursor-pointer">
+                        Vowels (모음)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Hangul Grid -->
+            <div id="hangul-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 sm:gap-4">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 1.5: STROKE ORDER & TRACING CANVAS -->
+        <!-- ========================================== -->
+        <section id="tab-tracing" class="tab-content hidden space-y-6">
+            <div class="bg-[#141824] rounded-3xl border border-stone-800 p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-[#fdfbf7]">Stroke Order & Tracing Practice (쓰기 연습)</h2>
+                    <p class="text-sm text-stone-400 mt-0.5">Follow the numbered stroke sequence (top-to-bottom, left-to-right) and trace on the canvas.</p>
+                </div>
+                <div class="inline-flex bg-[#1b2030] p-1 rounded-2xl border border-stone-800 self-start">
+                    <button id="trace-btn-consonants" class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-[#7fc4b5] text-[#12151f] shadow-sm transition-all cursor-pointer">
+                        Consonants (자음)
+                    </button>
+                    <button id="trace-btn-vowels" class="px-4 py-1.5 rounded-xl text-xs font-semibold text-stone-300 hover:text-[#fdfbf7] transition-all cursor-pointer">
+                        Vowels (모음)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Horizontal Character Selector Strip -->
+            <div id="trace-char-strip" class="flex gap-2 overflow-x-auto pb-2 px-1">
+                <!-- Populated dynamically via JS -->
+            </div>
+
+            <!-- Tracing Workspace -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                <!-- Left Panel: Stroke Order Guide & Info -->
+                <div class="md:col-span-5 bg-[#141824] rounded-3xl border border-stone-800 p-6 shadow-md space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <span id="trace-char-type" class="text-[11px] font-bold uppercase tracking-wider text-[#12151f] bg-[#7fc4b5] px-2.5 py-1 rounded-full">Consonant</span>
+                            <h3 id="trace-char-title" class="font-display text-xl font-bold text-[#fdfbf7] mt-2">Giyeok (ㄱ)</h3>
+                            <p id="trace-char-sound" class="text-xs text-stone-400 font-medium">Sound: [ g / k ]</p>
+                        </div>
+                        <button id="trace-audio-btn" class="w-11 h-11 rounded-2xl bg-[#1e2436] hover:bg-[#f6a868] text-[#f6a868] hover:text-[#12151f] border border-stone-700 flex items-center justify-center transition-colors cursor-pointer" title="Listen to pronunciation">
+                            <i class="fa-solid fa-volume-high text-base"></i>
+                        </button>
+                    </div>
+
+                    <!-- Animated Stroke Order Diagram Box -->
+                    <div class="bg-[#0e111a] border border-stone-800 rounded-2xl p-4 flex flex-col items-center justify-center relative">
+                        <span class="text-[11px] font-semibold text-stone-400 uppercase tracking-wider self-start mb-1">Stroke Guide</span>
+                        <svg id="stroke-guide-svg" viewBox="0 0 200 200" class="w-40 h-40">
+                            <!-- Grid crosshairs -->
+                            <line x1="100" y1="10" x2="100" y2="190" stroke="#283044" stroke-width="1.5" stroke-dasharray="4 4" />
+                            <line x1="10" y1="100" x2="190" y2="100" stroke="#283044" stroke-width="1.5" stroke-dasharray="4 4" />
+                            <g id="stroke-paths-group"></g>
+                        </svg>
+                        <button id="replay-strokes-btn" class="mt-2 px-3.5 py-1.5 rounded-xl bg-[#1b2030] border border-stone-700 hover:border-[#f6a868] text-xs font-semibold text-[#fdfbf7] hover:text-[#f6a868] shadow-xs transition-all cursor-pointer flex items-center gap-1.5">
+                            <i class="fa-solid fa-play text-[10px]"></i> Animate Stroke Order
+                        </button>
+                    </div>
+
+                    <!-- Step-by-Step Stroke Breakdown -->
+                    <div class="space-y-2">
+                        <p class="text-xs font-bold text-stone-300 uppercase tracking-wider">Stroke Steps (<span id="stroke-count-label">1</span>)</p>
+                        <ul id="stroke-steps-list" class="space-y-1.5 text-xs text-stone-300">
+                            <!-- Populated via JS -->
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Right Panel: Interactive Tracing Canvas -->
+                <div class="md:col-span-7 bg-[#141824] rounded-3xl border border-stone-800 p-6 shadow-md space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Tracing Pad</span>
+                        <label class="inline-flex items-center gap-2 text-xs font-medium text-stone-300 cursor-pointer select-none">
+                            <input type="checkbox" id="toggle-guide-overlay" checked class="rounded text-[#f6a868] focus:ring-[#f6a868] cursor-pointer">
+                            Show Ghost Guide
+                        </label>
+                    </div>
+
+                    <!-- Canvas Wrapper -->
+                    <div id="canvas-wrapper" class="relative w-full aspect-square max-w-[360px] mx-auto bg-[#0e111a] rounded-2xl border-2 border-dashed border-stone-700 overflow-hidden touch-none">
+                        <canvas id="tracing-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+                    </div>
+
+                    <!-- Canvas Action Controls -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <button id="clear-canvas-btn" class="px-4 py-3 rounded-2xl bg-[#1e2436] hover:bg-stone-700 text-stone-200 font-semibold text-xs sm:text-sm transition-all cursor-pointer flex items-center gap-2">
+                            <i class="fa-solid fa-eraser"></i> Clear Canvas
+                        </button>
+                        <button id="complete-trace-btn" class="flex-grow sm:flex-grow-0 px-6 py-3 rounded-2xl bg-[#f6a868] hover:bg-[#f7b880] text-[#12151f] font-bold text-xs sm:text-sm shadow-sm transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Complete Practice (+5 XP)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 2: INTERACTIVE FLASHCARDS          -->
+        <!-- ========================================== -->
+        <section id="tab-vocab" class="tab-content hidden space-y-6">
+            <!-- Category Selector & Progress -->
+            <div class="bg-[#141824] rounded-3xl border border-stone-800 p-5 sm:p-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-display text-xl font-bold text-[#fdfbf7]">Vocabulary Flashcards</h2>
+                    <p class="text-sm text-stone-400 mt-0.5">Click the card to flip between Korean and English.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <label for="category-select" class="text-xs font-semibold text-stone-400 uppercase">Topic:</label>
+                    <select id="category-select" class="bg-[#1b2030] border border-stone-700 text-[#fdfbf7] text-sm font-medium rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-[#f6a868] cursor-pointer">
+                        <option value="greetings">Greetings & Basics</option>
+                        <option value="food">Food & Dining</option>
+                        <option value="travel">Travel & Directions</option>
+                        <option value="numbers">Numbers & Time</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Flashcard Stage -->
+            <div class="max-w-lg mx-auto space-y-5">
+                <!-- Card Counter & Mastered Status -->
+                <div class="flex items-center justify-between text-xs font-semibold text-stone-400 px-1">
+                    <span id="card-counter">Card 1 of 6</span>
+                    <span id="mastered-count" class="text-[#7fc4b5] bg-[#7fc4b5]/15 px-3 py-1 rounded-full border border-[#7fc4b5]/30">
+                        0 Mastered
+                    </span>
+                </div>
+
+                <!-- 3D Flip Card -->
+                <div id="flashcard-container" class="perspective-1000 h-72 sm:h-80 w-full cursor-pointer select-none">
+                    <div id="flashcard-inner" class="relative w-full h-full transition-transform duration-500 transform-style-3d">
+                        
+                        <!-- Front Side (Korean) -->
+                        <div class="absolute inset-0 backface-hidden bg-[#141824] rounded-3xl border-2 border-stone-700/80 shadow-xl p-6 flex flex-col items-center justify-between">
+                            <div class="w-full flex justify-between items-center">
+                                <span id="card-topic-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-[#f6a868]/15 text-[#f6a868] border border-[#f6a868]/30">
+                                    Greetings
+                                </span>
+                                <button type="button" id="card-audio-btn" class="w-10 h-10 rounded-full bg-[#1e2436] hover:bg-[#f6a868] text-[#fdfbf7] hover:text-[#12151f] flex items-center justify-center transition-colors cursor-pointer" title="Listen to pronunciation">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+
+                            <div class="text-center my-auto space-y-2">
+                                <p id="card-korean" class="font-korean text-4xl sm:text-5xl font-bold text-[#fdfbf7] tracking-wide">
+                                    안녕하세요
+                                </p>
+                                <p id="card-romanization" class="text-sm sm:text-base font-medium text-[#7fc4b5]">
+                                    annyeonghaseyo
+                                </p>
+                            </div>
+
+                            <p class="text-xs text-stone-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate"></i> Tap card to reveal meaning
+                            </p>
+                        </div>
+
+                        <!-- Back Side (English & Example) -->
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-[#232b42] to-[#171c2b] border-2 border-[#7fc4b5]/50 text-[#fdfbf7] rounded-3xl shadow-xl p-6 flex flex-col items-center justify-between">
+                            <div class="w-full flex justify-between items-center">
+                                <span class="text-xs font-bold px-3 py-1 rounded-full bg-[#7fc4b5]/20 text-[#7fc4b5]">
+                                    English Meaning
+                                </span>
+                                <button type="button" id="card-audio-btn-back" class="w-10 h-10 rounded-full bg-[#7fc4b5]/20 hover:bg-[#7fc4b5] text-[#fdfbf7] hover:text-[#12151f] flex items-center justify-center transition-colors cursor-pointer" title="Listen again">
+                                    <i class="fa-solid fa-volume-high"></i>
+                                </button>
+                            </div>
+
+                            <div class="text-center my-auto space-y-3 px-2">
+                                <h3 id="card-english" class="font-display text-2xl sm:text-3xl font-bold text-[#f6a868]">
+                                    Hello / Good day
+                                </h3>
+                                <div class="bg-[#0e111a]/70 border border-stone-700/70 rounded-2xl p-3.5 text-left space-y-1">
+                                    <p class="text-[11px] uppercase tracking-wider text-[#7fc4b5] font-semibold">Example Usage</p>
+                                    <p id="card-example-kr" class="font-korean text-sm font-medium text-[#fdfbf7]">안녕하세요, 만나서 반갑습니다.</p>
+                                    <p id="card-example-en" class="text-xs text-stone-300">Hello, nice to meet you.</p>
+                                </div>
+                            </div>
+
+                            <p class="text-xs text-stone-400 flex items-center gap-1.5">
+                                <i class="fa-solid fa-rotate"></i> Tap card to flip back
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Navigation & Mastery Controls -->
+                <div class="flex items-center justify-between gap-3 pt-2">
+                    <button id="prev-card-btn" class="p-3.5 rounded-2xl bg-[#141824] border border-stone-700 hover:border-[#f6a868] text-[#fdfbf7] shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-arrow-left"></i>
+                    </button>
+
+                    <button id="toggle-mastered-btn" class="flex-grow py-3.5 px-5 rounded-2xl font-semibold text-sm border transition-all flex items-center justify-center gap-2 cursor-pointer bg-[#141824] border-stone-700 text-[#fdfbf7] hover:border-[#7fc4b5] hover:text-[#7fc4b5]">
+                        <i class="fa-regular fa-circle-check"></i> Mark as Learned (+10 XP)
+                    </button>
+
+                    <button id="next-card-btn" class="p-3.5 rounded-2xl bg-[#141824] border border-stone-700 hover:border-[#f6a868] text-[#fdfbf7] shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SECTION 3: PRACTICE QUIZ                   -->
+        <!-- ========================================== -->
+        <section id="tab-quiz" class="tab-content hidden">
+            <div class="max-w-xl mx-auto bg-[#141824] rounded-3xl border border-stone-800 shadow-xl p-6 sm:p-8">
+                
+                <!-- Quiz Active State -->
+                <div id="quiz-active-view" class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <span id="quiz-progress-text" class="text-xs font-bold uppercase tracking-wider text-[#12151f] bg-[#f6a868] px-3 py-1 rounded-full">
+                            Question 1 / 5
+                        </span>
+                        <span id="quiz-score-text" class="text-xs font-semibold text-stone-300">
+                            Score: 0
+                        </span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-[#1e2436] h-2.5 rounded-full overflow-hidden">
+                        <div id="quiz-progress-bar" class="bg-gradient-to-r from-[#f6a868] to-[#7fc4b5] h-full transition-all duration-300" style="width: 20%"></div>
+                    </div>
+
+                    <!-- Question Prompt -->
+                    <div class="text-center py-4 space-y-2">
+                        <p class="text-xs font-medium text-stone-400 uppercase tracking-wider">What does this mean?</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <h2 id="quiz-question-kr" class="font-korean text-4xl sm:text-5xl font-bold text-[#fdfbf7]">
+                                감사합니다
+                            </h2>
+                            <button id="quiz-audio-btn" class="w-10 h-10 rounded-full bg-[#1e2436] hover:bg-[#f6a868] text-[#f6a868] hover:text-[#12151f] flex items-center justify-center transition-colors cursor-pointer" title="Listen">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+                        <p id="quiz-question-rom" class="text-sm text-[#7fc4b5] font-medium">gamsahamnida</p>
+                    </div>
+
+                    <!-- Multiple Choice Options -->
+                    <div id="quiz-options" class="grid grid-cols-1 gap-3">
+                        <!-- Options injected via JS -->
+                    </div>
+
+                    <!-- Next Question Button (Shown after answering) -->
+                    <div id="quiz-next-container" class="hidden pt-2">
+                        <button id="quiz-next-btn" class="w-full py-3.5 bg-[#f6a868] hover:bg-[#f7b880] text-[#12151f] font-bold text-sm rounded-2xl shadow-sm transition-all cursor-pointer">
+                            Continue <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quiz Summary View -->
+                <div id="quiz-result-view" class="hidden text-center py-6 space-y-6">
+                    <div class="w-20 h-20 bg-[#f6a868]/20 text-[#f6a868] border border-[#f6a868]/40 rounded-full flex items-center justify-center mx-auto text-3xl shadow-inner">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <h2 class="font-display text-2xl font-bold text-[#fdfbf7]">Quiz Complete!</h2>
+                        <p id="quiz-final-message" class="text-sm text-stone-400">Great job practicing your Korean vocabulary!</p>
+                    </div>
+
+                    <div class="bg-[#0e111a] rounded-2xl p-5 border border-stone-800 flex justify-around">
+                        <div>
+                            <p class="text-xs text-stone-400 uppercase font-semibold">Final Score</p>
+                            <p id="quiz-final-score" class="font-display text-2xl font-bold text-[#f6a868] mt-1">4 / 5</p>
+                        </div>
+                        <div class="border-l border-stone-800"></div>
+                        <div>
+                            <p class="text-xs text-stone-400 uppercase font-semibold">XP Earned</p>
+                            <p id="quiz-xp-earned" class="font-display text-2xl font-bold text-[#7fc4b5] mt-1">+40 XP</p>
+                        </div>
+                    </div>
+
+                    <button id="restart-quiz-btn" class="w-full py-3.5 bg-[#f6a868] hover:bg-[#f7b880] text-[#12151f] font-bold text-sm rounded-2xl shadow-sm transition-all cursor-pointer">
+                        <i class="fa-solid fa-rotate-right mr-1.5"></i> Take Another Quiz
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none z-50">
+        <div class="bg-[#1b2030] border border-[#f6a868]/40 text-[#fdfbf7] text-xs font-medium px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5">
+            <i id="toast-icon" class="fa-solid fa-volume-high text-[#f6a868]"></i>
+            <span id="toast-message">Playing audio...</span>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==========================================
+            // 1. CURRICULUM DATA
+            // ==========================================
+            const hangulData = {
+                consonants: [
+                    {
+                        char: 'ㄱ', name: 'Giyeok', sound: 'g / k', speak: '가',
+                        strokes: [
+                            { d: 'M 55 60 L 145 60 L 145 145', start: [55, 60], desc: 'Draw left-to-right, then angle straight down in one continuous stroke.' }
+                        ]
+                    },
+                    {
+                        char: 'ㄴ', name: 'Nieun', sound: 'n', speak: '나',
+                        strokes: [
+                            { d: 'M 60 55 L 60 140 L 150 140', start: [60, 55], desc: 'Draw top-to-bottom, then turn right horizontally in one continuous stroke.' }
+                        ]
+                    },
+                    {
+                        char: 'ㄷ', name: 'Digeut', sound: 'd / t', speak: '다',
+                        strokes: [
+                            { d: 'M 55 58 L 145 58', start: [55, 58], desc: 'Draw the top horizontal bar from left to right.' },
+                            { d: 'M 60 58 L 60 142 L 148 142', start: [60, 58], desc: 'Draw down from the left end and turn right along the bottom.' }
+                        ]
+                    },
+                    {
+                        char: 'ㄹ', name: 'Rieul', sound: 'r / l', speak: '라',
+                        strokes: [
+                            { d: 'M 55 52 L 145 52 L 145 98', start: [55, 52], desc: 'Draw top horizontal line and turn down to the middle.' },
+                            { d: 'M 55 98 L 145 98', start: [55, 98], desc: 'Draw the middle horizontal bar from left to right.' },
+                            { d: 'M 60 98 L 60 148 L 148 148', start: [60, 98], desc: 'Draw down from the middle-left and turn right at the bottom.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅁ', name: 'Mieum', sound: 'm', speak: '마',
+                        strokes: [
+                            { d: 'M 58 55 L 58 145', start: [58, 55], desc: 'Draw the left vertical line top-to-bottom.' },
+                            { d: 'M 58 55 L 142 55 L 142 145', start: [58, 55], desc: 'Draw the top bar left-to-right and continue down the right side.' },
+                            { d: 'M 58 142 L 142 142', start: [58, 142], desc: 'Close the square at the bottom from left to right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅂ', name: 'Bieup', sound: 'b / p', speak: '바',
+                        strokes: [
+                            { d: 'M 60 52 L 60 148', start: [60, 52], desc: 'Draw the left vertical line from top to bottom.' },
+                            { d: 'M 140 52 L 140 148', start: [140, 52], desc: 'Draw the right vertical line from top to bottom.' },
+                            { d: 'M 60 98 L 140 98', start: [60, 98], desc: 'Connect the middle with a horizontal bar left-to-right.' },
+                            { d: 'M 60 144 L 140 144', start: [60, 144], desc: 'Close the bottom with a horizontal bar left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅅ', name: 'Siot', sound: 's', speak: '사',
+                        strokes: [
+                            { d: 'M 102 52 Q 92 108 50 148', start: [102, 52], desc: 'Curve down and to the left from the top center.' },
+                            { d: 'M 100 85 Q 120 118 152 148', start: [100, 85], desc: 'Branch from the middle down and to the right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅇ', name: 'Ieung', sound: 'silent / ng', speak: '아',
+                        strokes: [
+                            { d: 'M 100 50 A 50 50 0 1 0 100 150 A 50 50 0 1 0 100 50', start: [100, 50], desc: 'Draw a smooth counter-clockwise circle starting from the top.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅈ', name: 'Jieut', sound: 'j', speak: '자',
+                        strokes: [
+                            { d: 'M 52 58 L 148 58', start: [52, 58], desc: 'Draw the top horizontal bar left-to-right.' },
+                            { d: 'M 102 58 Q 92 110 50 150', start: [102, 58], desc: 'Sweep down from the center to the bottom-left.' },
+                            { d: 'M 100 92 Q 122 122 152 150', start: [100, 92], desc: 'Draw the diagonal leg down to the bottom-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅊ', name: 'Chieut', sound: 'ch', speak: '차',
+                        strokes: [
+                            { d: 'M 100 35 L 100 56', start: [100, 35], desc: 'Draw the short top vertical tick.' },
+                            { d: 'M 50 64 L 150 64', start: [50, 64], desc: 'Draw the horizontal bar left-to-right.' },
+                            { d: 'M 102 64 Q 90 115 48 155', start: [102, 64], desc: 'Sweep down from center to bottom-left.' },
+                            { d: 'M 100 98 Q 122 128 154 155', start: [100, 98], desc: 'Draw the diagonal leg down to bottom-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅋ', name: 'Kieuk', sound: 'k', speak: '카',
+                        strokes: [
+                            { d: 'M 55 55 L 145 55 L 145 145', start: [55, 55], desc: 'Draw top-left to right and turn straight down.' },
+                            { d: 'M 58 98 L 145 98', start: [58, 98], desc: 'Add the middle horizontal bar left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅌ', name: 'Tieut', sound: 't', speak: '타',
+                        strokes: [
+                            { d: 'M 55 54 L 145 54', start: [55, 54], desc: 'Draw the top horizontal bar left-to-right.' },
+                            { d: 'M 60 98 L 142 98', start: [60, 98], desc: 'Draw the middle horizontal bar left-to-right.' },
+                            { d: 'M 60 54 L 60 145 L 148 145', start: [60, 54], desc: 'Draw down the left side and turn right along the bottom.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅍ', name: 'Pieup', sound: 'p', speak: '파',
+                        strokes: [
+                            { d: 'M 50 56 L 150 56', start: [50, 56], desc: 'Draw the top horizontal bar left-to-right.' },
+                            { d: 'M 76 56 L 76 144', start: [76, 56], desc: 'Draw the inner-left vertical stroke top-to-bottom.' },
+                            { d: 'M 124 56 L 124 144', start: [124, 56], desc: 'Draw the inner-right vertical stroke top-to-bottom.' },
+                            { d: 'M 50 144 L 150 144', start: [50, 144], desc: 'Draw the bottom horizontal bar left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅎ', name: 'Hieut', sound: 'h', speak: '하',
+                        strokes: [
+                            { d: 'M 100 32 L 100 52', start: [100, 32], desc: 'Draw the top vertical tick.' },
+                            { d: 'M 48 60 L 152 60', start: [48, 60], desc: 'Draw the horizontal bar left-to-right.' },
+                            { d: 'M 100 78 A 36 36 0 1 0 100 150 A 36 36 0 1 0 100 78', start: [100, 78], desc: 'Draw the bottom circle counter-clockwise.' }
+                        ]
+                    }
+                ],
+                vowels: [
+                    {
+                        char: 'ㅏ', name: 'A', sound: 'a (father)', speak: '아',
+                        strokes: [
+                            { d: 'M 85 40 L 85 160', start: [85, 40], desc: 'Draw the long vertical line from top to bottom.' },
+                            { d: 'M 85 100 L 135 100', start: [85, 100], desc: 'Draw the short horizontal tick pointing right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅑ', name: 'Ya', sound: 'ya (yacht)', speak: '야',
+                        strokes: [
+                            { d: 'M 85 40 L 85 160', start: [85, 40], desc: 'Draw the long vertical line from top to bottom.' },
+                            { d: 'M 85 80 L 135 80', start: [85, 80], desc: 'Draw the upper horizontal tick pointing right.' },
+                            { d: 'M 85 120 L 135 120', start: [85, 120], desc: 'Draw the lower horizontal tick pointing right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅓ', name: 'Eo', sound: 'eo (uh)', speak: '어',
+                        strokes: [
+                            { d: 'M 65 100 L 115 100', start: [65, 100], desc: 'Draw the short horizontal tick from left to right.' },
+                            { d: 'M 115 40 L 115 160', start: [115, 40], desc: 'Draw the long vertical line from top to bottom.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅕ', name: 'Yeo', sound: 'yeo (young)', speak: '여',
+                        strokes: [
+                            { d: 'M 65 80 L 115 80', start: [65, 80], desc: 'Draw the upper horizontal tick left-to-right.' },
+                            { d: 'M 65 120 L 115 120', start: [65, 120], desc: 'Draw the lower horizontal tick left-to-right.' },
+                            { d: 'M 115 40 L 115 160', start: [115, 40], desc: 'Draw the long vertical line from top to bottom.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅗ', name: 'O', sound: 'o (more)', speak: '오',
+                        strokes: [
+                            { d: 'M 100 65 L 100 118', start: [100, 65], desc: 'Draw the short vertical tick pointing down.' },
+                            { d: 'M 40 118 L 160 118', start: [40, 118], desc: 'Draw the long horizontal base line left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅛ', name: 'Yo', sound: 'yo (yo-yo)', speak: '요',
+                        strokes: [
+                            { d: 'M 80 65 L 80 118', start: [80, 65], desc: 'Draw the left vertical tick from top to bottom.' },
+                            { d: 'M 120 65 L 120 118', start: [120, 65], desc: 'Draw the right vertical tick from top to bottom.' },
+                            { d: 'M 40 118 L 160 118', start: [40, 118], desc: 'Draw the long horizontal base line left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅜ', name: 'U', sound: 'u (moon)', speak: '우',
+                        strokes: [
+                            { d: 'M 40 82 L 160 82', start: [40, 82], desc: 'Draw the long horizontal top line left-to-right.' },
+                            { d: 'M 100 82 L 100 138', start: [100, 82], desc: 'Draw the short vertical tick pointing down.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅠ', name: 'Yu', sound: 'yu (you)', speak: '유',
+                        strokes: [
+                            { d: 'M 40 82 L 160 82', start: [40, 82], desc: 'Draw the long horizontal top line left-to-right.' },
+                            { d: 'M 80 82 L 80 138', start: [80, 82], desc: 'Draw the left vertical tick pointing down.' },
+                            { d: 'M 120 82 L 120 138', start: [120, 82], desc: 'Draw the right vertical tick pointing down.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅡ', name: 'Eu', sound: 'eu (brook)', speak: '으',
+                        strokes: [
+                            { d: 'M 38 100 L 162 100', start: [38, 100], desc: 'Draw a single straight horizontal line left-to-right.' }
+                        ]
+                    },
+                    {
+                        char: 'ㅣ', name: 'I', sound: 'ee (meet)', speak: '이',
+                        strokes: [
+                            { d: 'M 100 38 L 100 162', start: [100, 38], desc: 'Draw a single straight vertical line top-to-bottom.' }
+                        ]
+                    }
+                ]
+            };
+
+            const vocabDatabase = {
+                greetings: [
+                    { id: 'g1', kr: '안녕하세요', rom: 'annyeonghaseyo', en: 'Hello / Good day', exKr: '안녕하세요, 만나서 반갑습니다.', exEn: 'Hello, nice to meet you.' },
+                    { id: 'g2', kr: '감사합니다', rom: 'gamsahamnida', en: 'Thank you', exKr: '도와주셔서 감사합니다.', exEn: 'Thank you for helping me.' },
+                    { id: 'g3', kr: '죄송합니다', rom: 'joesonghamnida', en: 'I am sorry', exKr: '늦어서 죄송합니다.', exEn: 'I am sorry for being late.' },
+                    { id: 'g4', kr: '네 / 아니요', rom: 'ne / aniyo', en: 'Yes / No', exKr: '네, 알겠습니다.', exEn: 'Yes, I understand.' },
+                    { id: 'g5', kr: '잘 지냈어요?', rom: 'jal jinaesseoyo?', en: 'How have you been?', exKr: '오랜만이에요! 잘 지냈어요?', exEn: 'Long time no see! How have you been?' },
+                    { id: 'g6', kr: '안녕히 가세요', rom: 'annyeonghi gaseyo', en: 'Goodbye (to someone leaving)', exKr: '조심히 들어가세요, 안녕히 가세요!', exEn: 'Get home safely, goodbye!' }
+                ],
+                food: [
+                    { id: 'f1', kr: '물 주세요', rom: 'mul juseyo', en: 'Water, please', exKr: '여기 물 좀 주세요.', exEn: 'Please give me some water here.' },
+                    { id: 'f2', kr: '맛있어요', rom: 'masisseoyo', en: 'It is delicious', exKr: '이 비빔밥 정말 맛있어요!', exEn: 'This bibimbap is really delicious!' },
+                    { id: 'f3', kr: '밥', rom: 'bap', en: 'Rice / Meal', exKr: '오늘 점심에 밥 먹었어요?', exEn: 'Did you eat lunch today?' },
+                    { id: 'f4', kr: '커피', rom: 'keopi', en: 'Coffee', exKr: '아이스 아메리카노 한 잔 주세요.', exEn: 'One iced Americano, please.' },
+                    { id: 'f5', kr: '계산해 주세요', rom: 'gyesanhae juseyo', en: 'Check / Bill, please', exKr: '잘 먹었습니다. 계산해 주세요.', exEn: 'I enjoyed the meal. Check, please.' }
+                ],
+                travel: [
+                    { id: 't1', kr: '어디예요?', rom: 'eodiyeyo?', en: 'Where is it?', exKr: '지하철역이 어디예요?', exEn: 'Where is the subway station?' },
+                    { id: 't2', kr: '얼마예요?', rom: 'eolmayeyo?', en: 'How much is it?', exKr: '이 티셔츠 얼마예요?', exEn: 'How much is this t-shirt?' },
+                    { id: 't3', kr: '화장실', rom: 'hwajangsil', en: 'Restroom / Bathroom', exKr: '화장실이 어디에 있나요?', exEn: 'Where is the restroom?' },
+                    { id: 't4', kr: '왼쪽 / 오른쪽', rom: 'oenjjok / oreunjjok', en: 'Left / Right', exKr: '사거리에서 오른쪽으로 가세요.', exEn: 'Turn right at the intersection.' },
+                    { id: 't5', kr: '도와주세요', rom: 'dowajuseyo', en: 'Please help me', exKr: '길을 잃었어요. 도와주세요.', exEn: 'I am lost. Please help me.' }
+                ],
+                numbers: [
+                    { id: 'n1', kr: '하나', rom: 'hana', en: 'One (Native Korean)', exKr: '사과 하나 주세요.', exEn: 'Please give me one apple.' },
+                    { id: 'n2', kr: '둘', rom: 'dul', en: 'Two (Native Korean)', exKr: '우리 둘이 같이 가자.', exEn: 'Let the two of us go together.' },
+                    { id: 'n3', kr: '셋', rom: 'set', en: 'Three (Native Korean)', exKr: '하나, 둘, 셋, 김치!', exEn: 'One, two, three, kimchi!' },
+                    { id: 'n4', kr: '오늘', rom: 'oneul', en: 'Today', exKr: '오늘 날씨가 참 좋아요.', exEn: 'The weather is really nice today.' },
+                    { id: 'n5', kr: '내일', rom: 'naeil', en: 'Tomorrow', exKr: '내일 다시 만나요.', exEn: 'See you again tomorrow.' }
+                ]
+            };
+
+            // ==========================================
+            // 2. APPLICATION STATE & STORAGE
+            // ==========================================
+            const STORAGE_KEY = 'hangeulflow_progress_v1';
+            let userState = {
+                xp: 0,
+                masteredIds: []
+            };
+
+            let currentHangulType = 'consonants';
+            let currentCategory = 'greetings';
+            let currentCardIndex = 0;
+            let isCardFlipped = false;
+
+            // Quiz State
+            let quizQuestions = [];
+            let quizIndex = 0;
+            let quizScore = 0;
+            let quizAnswered = false;
+
+            function loadState() {
+                try {
+                    const saved = localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        userState = JSON.parse(saved);
+                    }
+                } catch (e) {
+                    console.error('Failed to load progress:', e);
+                }
+                updateXPDisplay();
+            }
+
+            function saveState() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+                } catch (e) {
+                    console.error('Failed to save progress:', e);
+                }
+                updateXPDisplay();
+            }
+
+            function addXP(amount) {
+                userState.xp += amount;
+                saveState();
+            }
+
+            function updateXPDisplay() {
+                document.getElementById('xp-display').textContent = `${userState.xp} XP`;
+            }
+
+            // ==========================================
+            // 3. SPEECH SYNTHESIS (KOREAN PRONUNCIATION)
+            // ==========================================
+            function speakKorean(text) {
+                if (!('speechSynthesis' in window)) {
+                    showToast('Audio speech not supported in this browser');
+                    return;
+                }
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = 0.85; // Slightly slower for clarity
+                window.speechSynthesis.speak(utterance);
+                showToast(`Pronouncing: ${text}`);
+            }
+
+            function showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-message').textContent = msg;
+                toast.classList.remove('translate-y-20', 'opacity-0');
+                clearTimeout(window.toastTimer);
+                window.toastTimer = setTimeout(() => {
+                    toast.classList.add('translate-y-20', 'opacity-0');
+                }, 2000);
+            }
+
+            // ==========================================
+            // 4. NAVIGATION TABS
+            // ==========================================
+            const navTabs = document.querySelectorAll('.nav-tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            navTabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const target = tab.getAttribute('data-tab');
+
+                    navTabs.forEach(t => {
+                        t.classList.remove('bg-[#f6a868]', 'text-[#12151f]', 'shadow-sm');
+                        t.classList.add('text-stone-300');
+                    });
+                    tab.classList.add('bg-[#f6a868]', 'text-[#12151f]', 'shadow-sm');
+                    tab.classList.remove('text-stone-300');
+
+                    tabContents.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+                    if (target === 'quiz') {
+                        startQuiz();
+                    } else if (target === 'tracing') {
+                        setupTracingCanvas();
+                    }
+                });
+            });
+
+            // ==========================================
+            // 5. HANGUL ALPHABET LOGIC
+            // ==========================================
+            const hangulGrid = document.getElementById('hangul-grid');
+            const btnConsonants = document.getElementById('btn-consonants');
+            const btnVowels = document.getElementById('btn-vowels');
+
+            function renderHangul() {
+                const items = hangulData[currentHangulType];
+                hangulGrid.innerHTML = '';
+
+                items.forEach(item => {
+                    const card = document.createElement('button');
+                    card.type = 'button';
+                    card.className = 'group bg-[#141824] hover:bg-[#1c2233] border border-stone-800 hover:border-[#f6a868] rounded-3xl p-4 sm:p-5 text-center shadow-md transition-all flex flex-col items-center justify-between cursor-pointer';
+                    card.innerHTML = `
+                        <div class="w-full flex justify-end">
+                            <i class="fa-solid fa-volume-low text-xs text-stone-500 group-hover:text-[#f6a868] transition-colors"></i>
+                        </div>
+                        <span class="font-korean text-4xl sm:text-5xl font-bold text-[#fdfbf7] group-hover:text-[#f6a868] my-2 transition-colors">
+                            ${item.char}
+                        </span>
+                        <div class="space-y-0.5">
+                            <p class="font-display text-sm font-semibold text-[#fdfbf7]">${item.name}</p>
+                            <p class="text-[11px] font-medium text-[#7fc4b5]">[ ${item.sound} ]</p>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => speakKorean(item.speak));
+                    hangulGrid.appendChild(card);
+                });
+            }
+
+            btnConsonants.addEventListener('click', () => {
+                currentHangulType = 'consonants';
+                btnConsonants.classList.add('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                btnConsonants.classList.remove('text-stone-300');
+                btnVowels.classList.remove('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                btnVowels.classList.add('text-stone-300');
+                renderHangul();
+            });
+
+            btnVowels.addEventListener('click', () => {
+                currentHangulType = 'vowels';
+                btnVowels.classList.add('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                btnVowels.classList.remove('text-stone-300');
+                btnConsonants.classList.remove('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                btnConsonants.classList.add('text-stone-300');
+                renderHangul();
+            });
+
+            // ==========================================
+            // 5.5 STROKE ORDER & TRACING CANVAS LOGIC
+            // ==========================================
+            let traceCategory = 'consonants';
+            let traceCharIndex = 0;
+            let isDrawing = false;
+            let userStrokes = [];
+            let currentUserStroke = [];
+            let showGhostGuide = true;
+
+            const tracingCanvas = document.getElementById('tracing-canvas');
+            const traceCtx = tracingCanvas.getContext('2d');
+            const traceCharStrip = document.getElementById('trace-char-strip');
+            const traceBtnConsonants = document.getElementById('trace-btn-consonants');
+            const traceBtnVowels = document.getElementById('trace-btn-vowels');
+
+            function renderTraceCharStrip() {
+                const items = hangulData[traceCategory];
+                traceCharStrip.innerHTML = '';
+                items.forEach((item, idx) => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isActive = idx === traceCharIndex;
+                    btn.className = isActive
+                        ? 'flex-shrink-0 w-12 h-12 rounded-2xl bg-[#f6a868] text-[#12151f] font-korean font-bold text-xl shadow-sm transition-all cursor-pointer'
+                        : 'flex-shrink-0 w-12 h-12 rounded-2xl bg-[#141824] border border-stone-800 hover:border-[#f6a868] text-[#fdfbf7] font-korean font-bold text-xl transition-all cursor-pointer';
+                    btn.textContent = item.char;
+                    btn.addEventListener('click', () => {
+                        traceCharIndex = idx;
+                        renderTraceCharStrip();
+                        loadTraceCharacter();
+                    });
+                    traceCharStrip.appendChild(btn);
+                });
+            }
+
+            function loadTraceCharacter() {
+                const item = hangulData[traceCategory][traceCharIndex];
+                userStrokes = [];
+                currentUserStroke = [];
+
+                document.getElementById('trace-char-type').textContent = traceCategory === 'consonants' ? 'Consonant (자음)' : 'Vowel (모음)';
+                document.getElementById('trace-char-title').textContent = `${item.name} (${item.char})`;
+                document.getElementById('trace-char-sound').textContent = `Sound: [ ${item.sound} ]`;
+                document.getElementById('stroke-count-label').textContent = `${item.strokes.length} ${item.strokes.length === 1 ? 'stroke' : 'strokes'}`;
+
+                // Populate stroke step descriptions
+                const stepsList = document.getElementById('stroke-steps-list');
+                stepsList.innerHTML = '';
+                item.strokes.forEach((st, i) => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start gap-2 bg-[#0e111a] p-2.5 rounded-xl border border-stone-800';
+                    li.innerHTML = `
+                        <span class="flex-shrink-0 w-5 h-5 rounded-full bg-[#f6a868] text-[#12151f] text-[11px] font-bold flex items-center justify-center mt-0.5">${i + 1}</span>
+                        <span>${st.desc}</span>
+                    `;
+                    stepsList.appendChild(li);
+                });
+
+                renderStrokeGuideSVG(true);
+                redrawTracingCanvas();
+            }
+
+            function renderStrokeGuideSVG(animate = false) {
+                const item = hangulData[traceCategory][traceCharIndex];
+                const group = document.getElementById('stroke-paths-group');
+                group.innerHTML = '';
+
+                item.strokes.forEach((st, idx) => {
+                    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                    path.setAttribute('d', st.d);
+                    path.setAttribute('fill', 'none');
+                    path.setAttribute('stroke', '#7fc4b5');
+                    path.setAttribute('stroke-width', '12');
+                    path.setAttribute('stroke-linecap', 'round');
+                    path.setAttribute('stroke-linejoin', 'round');
+                    group.appendChild(path);
+
+                    if (animate) {
+                        const length = path.getTotalLength();
+                        path.style.strokeDasharray = length;
+                        path.style.strokeDashoffset = length;
+                        path.style.transition = `stroke-dashoffset 0.55s ease-in-out ${idx * 0.55}s`;
+                        requestAnimationFrame(() => {
+                            requestAnimationFrame(() => {
+                                path.style.strokeDashoffset = '0';
+                            });
+                        });
+                    }
+
+                    // Stroke start number badge
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                    circle.setAttribute('cx', st.start[0]);
+                    circle.setAttribute('cy', st.start[1]);
+                    circle.setAttribute('r', '10');
+                    circle.setAttribute('fill', '#f27a54');
+                    group.appendChild(circle);
+
+                    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                    label.setAttribute('x', st.start[0]);
+                    label.setAttribute('y', st.start[1] + 3.5);
+                    label.setAttribute('text-anchor', 'middle');
+                    label.setAttribute('fill', '#fdfbf7');
+                    label.setAttribute('font-size', '11');
+                    label.setAttribute('font-weight', 'bold');
+                    label.textContent = idx + 1;
+                    group.appendChild(label);
+                });
+            }
+
+            function setupTracingCanvas() {
+                const wrapper = document.getElementById('canvas-wrapper');
+                const size = wrapper.clientWidth || 320;
+                const dpr = window.devicePixelRatio || 1;
+                tracingCanvas.width = size * dpr;
+                tracingCanvas.height = size * dpr;
+                traceCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                redrawTracingCanvas();
+            }
+
+            function redrawTracingCanvas() {
+                const wrapper = document.getElementById('canvas-wrapper');
+                const size = wrapper.clientWidth || 320;
+                traceCtx.clearRect(0, 0, size, size);
+
+                // 1. Draw subtle grid crosshairs
+                traceCtx.save();
+                traceCtx.strokeStyle = '#283044';
+                traceCtx.lineWidth = 1.5;
+                traceCtx.setLineDash([6, 6]);
+                traceCtx.beginPath();
+                traceCtx.moveTo(size / 2, 12);
+                traceCtx.lineTo(size / 2, size - 12);
+                traceCtx.moveTo(12, size / 2);
+                traceCtx.lineTo(size - 12, size / 2);
+                traceCtx.stroke();
+                traceCtx.restore();
+
+                // 2. Draw ghost guide character & numbered dots if enabled
+                const item = hangulData[traceCategory][traceCharIndex];
+                if (showGhostGuide) {
+                    const scale = size / 200;
+                    traceCtx.save();
+                    traceCtx.scale(scale, scale);
+                    traceCtx.strokeStyle = '#2b3347';
+                    traceCtx.lineWidth = 16;
+                    traceCtx.lineCap = 'round';
+                    traceCtx.lineJoin = 'round';
+
+                    item.strokes.forEach(st => {
+                        const p2d = new Path2D(st.d);
+                        traceCtx.stroke(p2d);
+                    });
+
+                    // Numbered start indicators
+                    item.strokes.forEach((st, idx) => {
+                        traceCtx.fillStyle = '#f27a54';
+                        traceCtx.beginPath();
+                        traceCtx.arc(st.start[0], st.start[1], 9, 0, Math.PI * 2);
+                        traceCtx.fill();
+
+                        traceCtx.fillStyle = '#fdfbf7';
+                        traceCtx.font = 'bold 11px Inter, sans-serif';
+                        traceCtx.textAlign = 'center';
+                        traceCtx.textBaseline = 'middle';
+                        traceCtx.fillText(String(idx + 1), st.start[0], st.start[1] + 0.5);
+                    });
+                    traceCtx.restore();
+                }
+
+                // 3. Draw user's ink strokes in warm cream/gold
+                traceCtx.save();
+                traceCtx.strokeStyle = '#fdfbf7';
+                traceCtx.lineWidth = Math.max(12, size * 0.045);
+                traceCtx.lineCap = 'round';
+                traceCtx.lineJoin = 'round';
+
+                const allStrokes = currentUserStroke.length ? [...userStrokes, currentUserStroke] : userStrokes;
+                allStrokes.forEach(stroke => {
+                    if (stroke.length < 2) return;
+                    traceCtx.beginPath();
+                    traceCtx.moveTo(stroke[0].x * size, stroke[0].y * size);
+                    for (let i = 1; i < stroke.length; i++) {
+                        traceCtx.lineTo(stroke[i].x * size, stroke[i].y * size);
+                    }
+                    traceCtx.stroke();
+                });
+                traceCtx.restore();
+            }
+
+            function getNormalizedCoords(e) {
+                const rect = tracingCanvas.getBoundingClientRect();
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                return {
+                    x: (clientX - rect.left) / rect.width,
+                    y: (clientY - rect.top) / rect.height
+                };
+            }
+
+            function startStroke(e) {
+                e.preventDefault();
+                isDrawing = true;
+                currentUserStroke = [getNormalizedCoords(e)];
+                redrawTracingCanvas();
+            }
+
+            function moveStroke(e) {
+                if (!isDrawing) return;
+                e.preventDefault();
+                currentUserStroke.push(getNormalizedCoords(e));
+                redrawTracingCanvas();
+            }
+
+            function endStroke() {
+                if (!isDrawing) return;
+                isDrawing = false;
+                if (currentUserStroke.length > 1) {
+                    userStrokes.push(currentUserStroke);
+                }
+                currentUserStroke = [];
+                redrawTracingCanvas();
+            }
+
+            tracingCanvas.addEventListener('mousedown', startStroke);
+            tracingCanvas.addEventListener('mousemove', moveStroke);
+            window.addEventListener('mouseup', endStroke);
+
+            tracingCanvas.addEventListener('touchstart', startStroke, { passive: false });
+            tracingCanvas.addEventListener('touchmove', moveStroke, { passive: false });
+            tracingCanvas.addEventListener('touchend', endStroke);
+
+            window.addEventListener('resize', () => {
+                if (!document.getElementById('tab-tracing').classList.contains('hidden')) {
+                    setupTracingCanvas();
+                }
+            });
+
+            traceBtnConsonants.addEventListener('click', () => {
+                traceCategory = 'consonants';
+                traceCharIndex = 0;
+                traceBtnConsonants.classList.add('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                traceBtnConsonants.classList.remove('text-stone-300');
+                traceBtnVowels.classList.remove('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                traceBtnVowels.classList.add('text-stone-300');
+                renderTraceCharStrip();
+                loadTraceCharacter();
+            });
+
+            traceBtnVowels.addEventListener('click', () => {
+                traceCategory = 'vowels';
+                traceCharIndex = 0;
+                traceBtnVowels.classList.add('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                traceBtnVowels.classList.remove('text-stone-300');
+                traceBtnConsonants.classList.remove('bg-[#7fc4b5]', 'text-[#12151f]', 'shadow-sm');
+                traceBtnConsonants.classList.add('text-stone-300');
+                renderTraceCharStrip();
+                loadTraceCharacter();
+            });
+
+            traceBtnVowels.addEventListener('click', () => {
+                traceCategory = 'vowels';
+                traceCharIndex = 0;
+                traceBtnVowels.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+                traceBtnVowels.classList.remove('text-slate-600');
+                traceBtnConsonants.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+                traceBtnConsonants.classList.add('text-slate-600');
+                renderTraceCharStrip();
+                loadTraceCharacter();
+            });
+
+            document.getElementById('trace-audio-btn').addEventListener('click', () => {
+                speakKorean(hangulData[traceCategory][traceCharIndex].speak);
+            });
+
+            document.getElementById('replay-strokes-btn').addEventListener('click', () => {
+                renderStrokeGuideSVG(true);
+            });
+
+            document.getElementById('toggle-guide-overlay').addEventListener('change', (e) => {
+                showGhostGuide = e.target.checked;
+                redrawTracingCanvas();
+            });
+
+            document.getElementById('clear-canvas-btn').addEventListener('click', () => {
+                userStrokes = [];
+                currentUserStroke = [];
+                redrawTracingCanvas();
+            });
+
+            document.getElementById('complete-trace-btn').addEventListener('click', () => {
+                if (userStrokes.length === 0) {
+                    showToast('Trace the character on the pad first!');
+                    return;
+                }
+                const item = hangulData[traceCategory][traceCharIndex];
+                speakKorean(item.speak);
+                addXP(5);
+                showToast(`Great writing! +5 XP earned`);
+
+                // Advance to next character automatically
+                const items = hangulData[traceCategory];
+                traceCharIndex = (traceCharIndex + 1) % items.length;
+                renderTraceCharStrip();
+                loadTraceCharacter();
+            });
+
+            // ==========================================
+            // 6. FLASHCARDS LOGIC
+            // ==========================================
+            const categorySelect = document.getElementById('category-select');
+            const flashcardContainer = document.getElementById('flashcard-container');
+            const flashcardInner = document.getElementById('flashcard-inner');
+            const toggleMasteredBtn = document.getElementById('toggle-mastered-btn');
+
+            function renderFlashcard() {
+                const cards = vocabDatabase[currentCategory];
+                const card = cards[currentCardIndex];
+
+                // Reset flip state smoothly
+                isCardFlipped = false;
+                flashcardInner.classList.remove('rotate-y-180');
+
+                // Update card content
+                const topicLabel = categorySelect.options[categorySelect.selectedIndex].text.split('&')[0].trim();
+                document.getElementById('card-topic-badge').textContent = topicLabel;
+                document.getElementById('card-korean').textContent = card.kr;
+                document.getElementById('card-romanization').textContent = card.rom;
+                document.getElementById('card-english').textContent = card.en;
+                document.getElementById('card-example-kr').textContent = card.exKr;
+                document.getElementById('card-example-en').textContent = card.exEn;
+
+                // Update counters
+                document.getElementById('card-counter').textContent = `Card ${currentCardIndex + 1} of ${cards.length}`;
+                const masteredInCat = cards.filter(c => userState.masteredIds.includes(c.id)).length;
+                document.getElementById('mastered-count').textContent = `${masteredInCat} / ${cards.length} Mastered`;
+
+                // Update Mastered Button appearance
+                const isMastered = userState.masteredIds.includes(card.id);
+                if (isMastered) {
+                    toggleMasteredBtn.className = 'flex-grow py-3.5 px-5 rounded-2xl font-semibold text-sm border transition-all flex items-center justify-center gap-2 cursor-pointer bg-[#7fc4b5]/20 border-[#7fc4b5] text-[#7fc4b5]';
+                    toggleMasteredBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> Learned';
+                } else {
+                    toggleMasteredBtn.className = 'flex-grow py-3.5 px-5 rounded-2xl font-semibold text-sm border transition-all flex items-center justify-center gap-2 cursor-pointer bg-[#141824] border-stone-700 text-[#fdfbf7] hover:border-[#7fc4b5] hover:text-[#7fc4b5]';
+                    toggleMasteredBtn.innerHTML = '<i class="fa-regular fa-circle-check"></i> Mark as Learned (+10 XP)';
+                }
+            }
+
+            flashcardContainer.addEventListener('click', (e) => {
+                // Prevent flip if clicking audio button
+                if (e.target.closest('button')) return;
+                isCardFlipped = !isCardFlipped;
+                flashcardInner.classList.toggle('rotate-y-180', isCardFlipped);
+            });
+
+            document.getElementById('card-audio-btn').addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakKorean(vocabDatabase[currentCategory][currentCardIndex].kr);
+            });
+
+            document.getElementById('card-audio-btn-back').addEventListener('click', (e) => {
+                e.stopPropagation();
+                speakKorean(vocabDatabase[currentCategory][currentCardIndex].exKr);
+            });
+
+            document.getElementById('prev-card-btn').addEventListener('click', () => {
+                const len = vocabDatabase[currentCategory].length;
+                currentCardIndex = (currentCardIndex - 1 + len) % len;
+                renderFlashcard();
+            });
+
+            document.getElementById('next-card-btn').addEventListener('click', () => {
+                const len = vocabDatabase[currentCategory].length;
+                currentCardIndex = (currentCardIndex + 1) % len;
+                renderFlashcard();
+            });
+
+            categorySelect.addEventListener('change', (e) => {
+                currentCategory = e.target.value;
+                currentCardIndex = 0;
+                renderFlashcard();
+            });
+
+            toggleMasteredBtn.addEventListener('click', () => {
+                const card = vocabDatabase[currentCategory][currentCardIndex];
+                const idx = userState.masteredIds.indexOf(card.id);
+                if (idx === -1) {
+                    userState.masteredIds.push(card.id);
+                    addXP(10);
+                    showToast('Word mastered! +10 XP');
+                } else {
+                    userState.masteredIds.splice(idx, 1);
+                    saveState();
+                }
+                renderFlashcard();
+            });
+
+            // ==========================================
+            // 7. QUIZ ENGINE LOGIC
+            // ==========================================
+            function getAllVocab() {
+                return Object.values(vocabDatabase).flat();
+            }
+
+            function shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            function startQuiz() {
+                const allWords = getAllVocab();
+                quizQuestions = shuffleArray(allWords).slice(0, 5);
+                quizIndex = 0;
+                quizScore = 0;
+
+                document.getElementById('quiz-result-view').classList.add('hidden');
+                document.getElementById('quiz-active-view').classList.remove('hidden');
+                renderQuizQuestion();
+            }
+
+            function renderQuizQuestion() {
+                quizAnswered = false;
+                const currentQ = quizQuestions[quizIndex];
+                const total = quizQuestions.length;
+
+                document.getElementById('quiz-progress-text').textContent = `Question ${quizIndex + 1} / ${total}`;
+                document.getElementById('quiz-score-text').textContent = `Score: ${quizScore}`;
+                document.getElementById('quiz-progress-bar').style.width = `${((quizIndex + 1) / total) * 100}%`;
+                document.getElementById('quiz-question-kr').textContent = currentQ.kr;
+                document.getElementById('quiz-question-rom').textContent = currentQ.rom;
+                document.getElementById('quiz-next-container').classList.add('hidden');
+
+                // Generate 3 wrong distractors + 1 correct answer
+                const allWords = getAllVocab().filter(w => w.id !== currentQ.id);
+                const distractors = shuffleArray(allWords).slice(0, 3);
+                const options = shuffleArray([currentQ, ...distractors]);
+
+                const optionsContainer = document.getElementById('quiz-options');
+                optionsContainer.innerHTML = '';
+
+                options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'quiz-opt-btn w-full text-left px-5 py-3.5 rounded-2xl border-2 border-stone-700 bg-[#1b2030] hover:border-[#f6a868] hover:bg-[#22293d] font-medium text-sm text-[#fdfbf7] transition-all flex items-center justify-between cursor-pointer';
+                    btn.innerHTML = `
+                        <span>${opt.en}</span>
+                        <i class="status-icon fa-solid hidden"></i>
+                    `;
+                    btn.addEventListener('click', () => handleQuizAnswer(btn, opt.id === currentQ.id, currentQ.id, optionsContainer));
+                    optionsContainer.appendChild(btn);
+                });
+            }
+
+            function handleQuizAnswer(selectedBtn, isCorrect, correctId, container) {
+                if (quizAnswered) return;
+                quizAnswered = true;
+
+                const currentQ = quizQuestions[quizIndex];
+                speakKorean(currentQ.kr);
+
+                if (isCorrect) {
+                    quizScore++;
+                    selectedBtn.classList.remove('border-stone-700', 'hover:border-[#f6a868]');
+                    selectedBtn.classList.add('border-[#7fc4b5]', 'bg-[#7fc4b5]/20', 'text-[#fdfbf7]');
+                    const icon = selectedBtn.querySelector('.status-icon');
+                    icon.classList.remove('hidden');
+                    icon.classList.add('fa-circle-check', 'text-[#7fc4b5]');
+                } else {
+                    selectedBtn.classList.remove('border-stone-700', 'hover:border-[#f6a868]');
+                    selectedBtn.classList.add('border-[#f27a54]', 'bg-[#f27a54]/20', 'text-[#fdfbf7]');
+                    const icon = selectedBtn.querySelector('.status-icon');
+                    icon.classList.remove('hidden');
+                    icon.classList.add('fa-circle-xmark', 'text-[#f27a54]');
+
+                    // Highlight the correct option
+                    Array.from(container.children).forEach(btn => {
+                        if (btn.textContent.trim() === currentQ.en) {
+                            btn.classList.remove('border-stone-700');
+                            btn.classList.add('border-[#7fc4b5]', 'bg-[#7fc4b5]/20', 'text-[#fdfbf7]');
+                        }
+                    });
+                }
+
+                document.getElementById('quiz-score-text').textContent = `Score: ${quizScore}`;
+                document.getElementById('quiz-next-container').classList.remove('hidden');
+            }
+
+            document.getElementById('quiz-audio-btn').addEventListener('click', () => {
+                speakKorean(quizQuestions[quizIndex].kr);
+            });
+
+            document.getElementById('quiz-next-btn').addEventListener('click', () => {
+                quizIndex++;
+                if (quizIndex < quizQuestions.length) {
+                    renderQuizQuestion();
+                } else {
+                    showQuizResults();
+                }
+            });
+
+            function showQuizResults() {
+                document.getElementById('quiz-active-view').classList.add('hidden');
+                document.getElementById('quiz-result-view').classList.remove('hidden');
+
+                const xpEarned = quizScore * 10;
+                addXP(xpEarned);
+
+                document.getElementById('quiz-final-score').textContent = `${quizScore} / ${quizQuestions.length}`;
+                document.getElementById('quiz-xp-earned').textContent = `+${xpEarned} XP`;
+
+                const msg = quizScore === quizQuestions.length 
+                    ? '완벽해요! (Perfect!) You got every single question right!' 
+                    : '잘했어요! (Well done!) Keep practicing to master all phrases.';
+                document.getElementById('quiz-final-message').textContent = msg;
+            }
+
+            document.getElementById('restart-quiz-btn').addEventListener('click', startQuiz);
+
+            // ==========================================
+            // 8. INITIALIZE APP
+            // ==========================================
+            loadState();
+            renderHangul();
+            renderTraceCharStrip();
+            loadTraceCharacter();
+            renderFlashcard();
+        });
+    </script>
+</body>
+</html>
